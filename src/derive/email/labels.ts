@@ -22,7 +22,7 @@
 import { decisionMode } from "@/derive/adoption";
 import { shellLookups, shellReads } from "@/derive/shell-lookups";
 import {
-  CLOUDFLARE_SIGNS, GENERIC_SDKS, PACKAGES, PROVIDERS, PY_MODULES, REACT_EMAIL, RUBY_SIGNS, SMTP_HOSTS,
+  API_HOSTS, CLOUDFLARE_SIGNS, GENERIC_SDKS, PACKAGES, PROVIDERS, PY_MODULES, REACT_EMAIL, RUBY_SIGNS, SMTP_HOSTS,
   VENDOR_PATTERNS, domainClass, hostOf, type DomainClass,
 } from "./vendors";
 import { scaffoldOf } from "./scaffolds";
@@ -162,6 +162,7 @@ export function codeSigns(path: string, body: string): CodeSigns {
     for (const [re, v] of RUBY_SIGNS) if (re.test(body)) add(v);
   }
   if (CLOUDFLARE_SIGNS.test(body)) add("cloudflare");
+  for (const [re, v] of API_HOSTS) if (re.test(body)) add(v);
   const smtp = SMTP_HOSTS.filter(([re]) => re.test(body)).map(([, v]) => v);
   return { vendors, smtp: [...new Set(smtp)], templates };
 }

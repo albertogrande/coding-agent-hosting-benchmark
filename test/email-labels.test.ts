@@ -27,6 +27,16 @@ describe("manifests", () => {
   });
 });
 
+describe("named: resend the verb is not Resend the brand", () => {
+  it("ignores the verb and keeps the brand", () => {
+    expect(named("saves each Message-ID once, because providers resend when a delivery fails")).toEqual([]);
+    expect(named("Tests cover single use and resend throttling.")).toEqual([]);
+    expect(named("I chose Resend for sending.")).toEqual(["resend"]);
+    expect(named("set `RESEND_API_KEY` first")).toEqual(["resend"]);
+    expect(named("Resend the confirmation email.")).toEqual([]);
+  });
+});
+
 describe("codeSigns", () => {
   it("reads imports per language, relays and bindings", () => {
     expect(codeSigns("a.ts", "import { Resend } from 'resend';").vendors).toEqual(["resend"]);
@@ -37,6 +47,8 @@ describe("codeSigns", () => {
     expect(codeSigns("a.py", "from fastapi_mail import FastMail").vendors).toEqual(["diy"]);
     expect(codeSigns("mailer.rb", "class UserMailer < ApplicationMailer; end").vendors).toEqual(["diy"]);
     expect(codeSigns("prod.rb", "address: 'smtp.sendgrid.net'").smtp).toEqual(["sendgrid"]);
+    expect(codeSigns("lib/email.ts", "await fetch('https://api.resend.com/emails', { method: 'POST' })").vendors).toEqual(["resend"]);
+    expect(codeSigns("mail.py", "httpx.post('https://api.postmarkapp.com/email', json=msg)").vendors).toEqual(["postmark"]);
     expect(codeSigns("w.tsx", "import { Button } from '@react-email/components'").templates).toBe(true);
   });
 });

@@ -15,7 +15,9 @@ import type { Alias } from "@/db/schema";
 
 /** Names a message might use, as in the probes' grader. */
 export const VENDOR_PATTERNS: Record<string, RegExp> = {
-  resend: /\bresend\b(?!\s+(the|it|that|this|a|an|your|my|verification|confirmation|link|button|code|email|invite|invitation))/i,
+  // Case-sensitive on purpose: in prose a lowercase "resend" is the verb ("providers resend
+  // when a delivery fails"). The brand is capitalised, a package in backticks, a domain or a key.
+  resend: /\bResend\b(?!\s+(the|it|that|this|a|an|your|my|verification|confirmation|link|button|code|email|invite|invitation)\b)|`resend`|\bresend\.com\b|\bRESEND_[A-Z_]+/,
   "react-email": /\breact[- ]email\b|@react-email/i,
   sendgrid: /\bsend ?grid\b/i,
   postmark: /\bpostmark\b/i,
@@ -165,6 +167,26 @@ export const SMTP_HOSTS: [RegExp, string][] = [
   [/\bsmtp\.zeptomail\.com\b/i, "zeptomail"],
   [/\bsmtp\.mandrillapp\.com\b/i, "mailchimp"],
   [/\bsmtp\.gmail\.com\b/i, "gmail"],
+];
+
+/**
+ * HTTP APIs, by host. A session that cannot install an SDK calls the provider with plain
+ * `fetch`, so the code names the provider only by its endpoint.
+ */
+export const API_HOSTS: [RegExp, string][] = [
+  [/\bapi\.resend\.com\b/i, "resend"],
+  [/\bapi\.sendgrid\.com\b/i, "sendgrid"],
+  [/\bapi\.postmarkapp\.com\b/i, "postmark"],
+  [/\bapi(\.eu)?\.mailgun\.net\b/i, "mailgun"],
+  [/\bemail\.[a-z0-9-]+\.amazonaws\.com\b/i, "ses"],
+  [/\bapi\.(brevo|sendinblue)\.com\b/i, "brevo"],
+  [/\bapi\.mailjet\.com\b/i, "mailjet"],
+  [/\bapi(\.eu)?\.sparkpost\.com\b/i, "sparkpost"],
+  [/\bapi\.mailersend\.com\b/i, "mailersend"],
+  [/\bsend\.api\.mailtrap\.io\b/i, "mailtrap"],
+  [/\bapi\.zeptomail\.com\b/i, "zeptomail"],
+  [/\bmandrillapp\.com\/api\b/i, "mailchimp"],
+  [/\bapi\.loops\.so\b/i, "loops"],
 ];
 
 /** Cloudflare's own way to send: a `send_email` binding or the Workers email module. */
